@@ -56,9 +56,14 @@ for i in 1 2 3 4 5; do
 done
 echo "[$(date)] provision done, USIM ready on pass $PASS" >> "$LOG"
 
-# 4. 开 RF（CFUN=1，走 AT 口）
-printf 'AT+CFUN=1\r' | timeout 8 microcom -t 6000 /dev/wwan0at0 >/dev/null 2>&1
-echo "[$(date)] CFUN=1 sent" >> "$LOG"
+# 4. 开 RF（先走 QMI DMS online，再走 AT 口 CFUN=1 双保险）
+$QMI_BIN -d /dev/wwan0qmi0 --dms-set-operating-mode=online >/dev/null 2>&1 || true
+if command -v microcom >/dev/null 2>&1; then
+    printf 'AT+CFUN=1\r' | timeout 8 microcom -t 6000 /dev/wwan0at0 >/dev/null 2>&1 || true
+elif command -v busybox >/dev/null 2>&1; then
+    printf 'AT+CFUN=1\r' | timeout 8 busybox microcom -t 6000 /dev/wwan0at0 >/dev/null 2>&1 || true
+fi
+echo "[$(date)] RF online / CFUN=1 sent" >> "$LOG"
 sleep 5
 
 # 5. 再 provision 一次推注册

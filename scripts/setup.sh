@@ -16,6 +16,7 @@ apt update -qqy
 # → hotspot/usb shared 全失败（实机日志: Address already in use → ip-config-unavailable）
 apt install -qqy --no-install-recommends \
     bridge-utils \
+    busybox \
     dnsmasq-base \
     hostapd \
     iptables \
